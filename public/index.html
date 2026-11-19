@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>rag-chat-demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+  #log div { margin: 0.75rem 0; }
+  .q { font-weight: 600; }
+  .cites { color: #666; font-size: 0.85rem; }
+  input { width: 75%; padding: 0.4rem; }
+  button { padding: 0.4rem 0.8rem; }
+</style>
+</head>
+<body>
+<h1>rag-chat-demo</h1>
+<p>Answers come only from the ingested documents, with citations.</p>
+<div id="log"></div>
+<form id="f">
+  <input id="q" placeholder="Ask a question about the seed docs" autocomplete="off" />
+  <button>Ask</button>
+</form>
+<script>
+const log = document.getElementById('log');
+// All dynamic text goes through textContent / createTextNode, never innerHTML,
+// so user input and model output cannot inject markup.
+function addLine(cls, text) {
+  const div = document.createElement('div');
+  if (cls) div.className = cls;
+  div.textContent = text;
+  log.appendChild(div);
+}
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = document.getElementById('q').value.trim();
+  if (!q) return;
+  addLine('q', q);
+  const r = await fetch('/chat', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ question: q }),
+  });
+  const data = await r.json();
+  addLine('', data.answer || data.error);
+  for (const c of data.citations || []) {
+    addLine('cites', `[${c.n}] ${c.source}${c.heading ? ' - ' + c.heading : ''}`);
+  }
+});
+</script>
+</body>
+</html>

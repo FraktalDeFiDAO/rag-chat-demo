@@ -1,0 +1,44 @@
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: Containerfile
+    command: ["python", "-m", "copper.gateway", "--host", "0.0.0.0"]
+    ports: ["127.0.0.1:8792:8792"]
+    environment:
+      COPPER_AGENT_TOKEN: ${COPPER_AGENT_TOKEN:?Set a random agent token}
+      COPPER_READER_TOKEN: ${COPPER_READER_TOKEN:?Set a distinct reader token}
+      COPPER_REVIEW_TOKEN: ${COPPER_REVIEW_TOKEN:?Set a distinct reviewer token}
+    volumes: ["tickets:/app/copper-data"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8792/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  desk:
+    build:
+      context: .
+      dockerfile: Containerfile
+    ports: ["127.0.0.1:8791:8791"]
+    environment:
+      COPPER_AGENT_TOKEN: ${COPPER_AGENT_TOKEN:?Set a random agent token}
+      COPPER_GATEWAY_URL: http://gateway:8792
+      COPPER_PROVIDER: ${COPPER_PROVIDER:-extractive}
+      COPPER_MODEL_URL: ${COPPER_MODEL_URL:-https://api.openai.com/v1/chat/completions}
+      COPPER_MODEL: ${COPPER_MODEL:-}
+      COPPER_MODEL_KEY: ${COPPER_MODEL_KEY:-}
+    depends_on:
+      gateway:
+        condition: service_healthy
+    volumes: ["tickets:/app/copper-data"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  tickets:
+

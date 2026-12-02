@@ -1,0 +1,44 @@
+name: Copper portfolio checks
+on:
+  push:
+    branches: [main, feat/copper-ai-portfolio-suite]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+        working-directory: portfolio
+      - run: python scripts/verify_local.py
+        working-directory: portfolio
+      - run: python -m copper.eval --candidate extractive --split dev --output copper-data/ci-eval
+        working-directory: portfolio
+      - uses: actions/upload-artifact@v4
+        with:
+          name: copper-eval-${{ matrix.python }}
+          path: portfolio/copper-data/ci-eval/
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python portfolio/scripts/container_smoke.py
+  existing-rag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm test

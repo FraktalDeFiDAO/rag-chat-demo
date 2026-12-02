@@ -1,5 +1,15 @@
 # rag-chat-demo
 
+## Copper portfolio projects
+
+The repository now also contains three connected, independently runnable projects
+in [`portfolio/`](portfolio/README.md): **CopperEval**, **Copper Service Desk**,
+and an **MCP Access and Audit Gateway**. Start the local suite without an API key
+with `cd portfolio && python3 scripts/demo.py`. It includes a labeled evaluation
+corpus, report comparison, a support review interface, project/tool permissions,
+durable approvals and duplicate suppression. The original demo below is retained.
+
+
 A minimal, honest RAG (retrieval-augmented generation) chat demo: ingest markdown files, embed them into Postgres with pgvector, and chat against them with citations. TypeScript, Express, OpenAI API, pgvector. One table, one index, no framework magic.
 
 Built by Copper Tone Technologies (Baton Rouge, LA) as a portfolio piece. It is a demo, not a claim about client deployments.

@@ -1,0 +1,9 @@
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 COPPER_CONTAINER=1
+RUN groupadd --gid 10001 copper && useradd --uid 10001 --gid 10001 --no-create-home copper
+WORKDIR /app
+COPY --chown=copper:copper copper/ copper/
+RUN mkdir /app/copper-data && chown copper:copper /app/copper-data
+USER 10001:10001
+CMD ["python", "-m", "copper.desk", "--host", "0.0.0.0"]
+
